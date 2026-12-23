@@ -204,7 +204,7 @@ if(ls('diet:mig1')!=='1'){const ki=D.carb.findIndex(x=>x[0]==='קטשופ רגי
 let showAll=ls('diet:all')==='1',view='main',tab='carb',q='';
 const fk=(c,i)=>c+':'+i;
 function vis(c){const all=SORT[c];if(showAll)return all;const f=all.filter(i=>fav.has(fk(c,i)));return f.length?f:all}
-let goals={carb:8,protein:5,fat:4};
+let goals={carb:0,protein:0,fat:0};
 try{const g=JSON.parse(ls('diet:goals')||'null');if(g&&g.carb>=0&&g.protein>=0&&g.fat>=0)goals=g}catch(e){}
 const goalSum=()=>goals.carb+goals.protein+goals.fat;
 let uname=ls('diet:name')||'';
@@ -220,13 +220,13 @@ function render(){
   if(view==='stats')return renderStats();
   if(view==='info')return renderInfo();
   $top.style.display='';$tools.style.display='';$appbar.style.display='';$appbar.innerHTML=`<b>${uname?'שלום '+esc(uname)+' 👋':'🥗 מעקב מנות'}</b><div class="ab"><button class="sbtn" data-a="set">⚙️ הגדרות</button><button class="sbtn" data-a="stats" aria-label="סטטיסטיקה">📊</button><button class="sbtn ibtn" data-a="info" aria-label="מידע">i</button></div>`;
-  const s=sums(),tot=s.carb+s.protein+s.fat,goal=goalSum(),rem=goal-tot,over=rem<0;
+  const s=sums(),tot=s.carb+s.protein+s.fat,goal=goalSum(),rem=goal-tot,over=goal>0&&rem<0;
   const dl=new Date(day+'T12:00:00').toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long'});
   $top.className=over?'over':'';
   $top.innerHTML=`<div class="nav"><button class="ib" data-a="prev" aria-label="יום קודם">→</button><div class="dt"><b>📆 ${dl}</b><button class="tdy" data-a="today"${day===iso(new Date())?' disabled':''}>היום</button></div><button class="ib" data-a="next" aria-label="יום הבא">←</button></div>
-  <div class="big"><span class="n">${fmt(tot)}</span><span class="of">🎯 מתוך ${fmt(goal)} נקודות</span><span class="st">${over?'⚠️ חרגת ב־'+fmt(-rem)+' מנות':'✅ נותרו '+fmt(rem)+' מנות'}</span></div>
-  <div class="bar"><i style="width:${Math.min(100,tot/goal*100)}%"></i></div>
-  <div class="chips">${Object.keys(CAT).map(c=>`<div class="chip${s[c]>goals[c]?' ov':''}" style="border-color:${CAT[c].v}"><span>${CAT[c].e} ${CAT[c].l}</span><b>${fmt(s[c])}/${fmt(goals[c])}</b></div>`).join('')}</div>
+  <div class="big"><span class="n">${fmt(tot)}</span><span class="of">🎯 ${goal>0?'מתוך '+fmt(goal)+' נקודות':'נקודות'}</span><span class="st">${over?'⚠️ חרגת ב־'+fmt(-rem)+' מנות':goal>0?'✅ נותרו '+fmt(rem)+' מנות':'⚙️ יש להגדיר יעד בהגדרות'}</span></div>
+  <div class="bar"><i style="width:${goal>0?Math.min(100,tot/goal*100):0}%"></i></div>
+  <div class="chips">${Object.keys(CAT).map(c=>`<div class="chip${goals[c]>0&&s[c]>goals[c]?' ov':''}" style="border-color:${CAT[c].v}"><span>${CAT[c].e} ${CAT[c].l}</span><b>${fmt(s[c])}${goals[c]>0?'/'+fmt(goals[c]):''}</b></div>`).join('')}</div>
   `;
   $tools.innerHTML='';
   $meals.innerHTML=MEALS.map((name,m)=>{
@@ -307,7 +307,7 @@ function chartDays(days,goal){
     const cx=W-pr-(k+0.5)*bw,w=Math.max(2,bw*0.7);let acc=0;
     for(const c of ['carb','protein','fat']){const v=x.c[c];if(!v)continue;o+=`<rect x="${cx-w/2}" y="${y(acc+v)}" width="${w}" height="${y(acc)-y(acc+v)}" rx="1.5" style="fill:var(--${c})"/>`;acc+=v}
     if((n-1-k)%(n>14?3:1)===0)o+=`<text x="${cx}" y="${H-6}" text-anchor="middle" style="fill:var(--muted);font-size:9px">${x.d.getDate()}</text>`});
-  return o+`<line x1="${pl}" x2="${W-pr}" y1="${y(goal)}" y2="${y(goal)}" stroke-dasharray="4 3" style="stroke:var(--accent);stroke-width:1.5"/></svg>`}
+  return o+(goal>0?`<line x1="${pl}" x2="${W-pr}" y1="${y(goal)}" y2="${y(goal)}" stroke-dasharray="4 3" style="stroke:var(--accent);stroke-width:1.5"/>`:'')+'</svg>'}
 function hbar(label,val,txt,pct,col){return `<div class="hb"><div class="hl"><span>${label}</span><b>${txt}</b></div><div class="bar"><i style="width:${Math.max(0,Math.min(100,pct))}%;background:${col}"></i></div></div>`}
 function renderStats(){
   $top.style.display='none';$tools.style.display='none';$appbar.style.display='none';
@@ -321,13 +321,13 @@ function renderStats(){
     const top=Object.entries(fm).filter(([k])=>{const[c,i]=k.split(':');return D[c]&&D[c][i]}).sort((a,b)=>b[1]-a[1]).slice(0,5);
     const mavg=MEALS.map((_,m)=>sum(x=>x.m[m]||0)/L),mmax=Math.max(...mavg,0.1);
     body=`<div class="kpis">
-      <div class="kpi"><span>🔥 ממוצע ליום</span><b>${fmt(avg)}</b><span>מתוך ${fmt(goal)}</span></div>
-      <div class="kpi"><span>✅ ימים בתוך היעד</span><b>${inG}/${L}</b><span>מהימים שתועדו</span></div>
+      <div class="kpi"><span>🔥 ממוצע ליום</span><b>${fmt(avg)}</b><span>${goal>0?'מתוך '+fmt(goal):'יעד לא הוגדר'}</span></div>
+      <div class="kpi"><span>✅ ימים בתוך היעד</span><b>${goal>0?inG+'/'+L:'—'}</b><span>מהימים שתועדו</span></div>
       <div class="kpi"><span>📈 היום הגבוה ביותר</span><b>${fmt(mxd)}</b><span>מנות</span></div>
       <div class="kpi"><span>📅 ימים שתועדו</span><b>${L}/${n}</b><span>בטווח שנבחר</span></div></div>
     <section class="card"><h2 class="sec">📊 מנות ליום</h2>${chartDays(days,goal)}
       <div class="lgs">${cats.map(c=>`<span class="lg"><i style="background:var(--${c})"></i>${CAT[c].l}</span>`).join('')}<span class="lg"><i class="dash"></i>יעד</span></div></section>
-    <section class="card"><h2 class="sec">🎯 ממוצע לפי קטגוריה מול היעד</h2>${cats.map(c=>{const a=sum(x=>x.c[c])/L,g=goals[c];return hbar(CAT[c].e+' '+CAT[c].l,a,fmt(a)+' / '+fmt(g),g>0?a/g*100:0,a>g?'var(--bad)':CAT[c].v)}).join('')}</section>
+    <section class="card"><h2 class="sec">🎯 ממוצע לפי קטגוריה מול היעד</h2>${cats.map(c=>{const a=sum(x=>x.c[c])/L,g=goals[c];return hbar(CAT[c].e+' '+CAT[c].l,a,fmt(a)+(g>0?' / '+fmt(g):''),g>0?a/g*100:0,g>0&&a>g?'var(--bad)':CAT[c].v)}).join('')}</section>
     <section class="card"><h2 class="sec">🍽️ ממוצע מנות לפי ארוחה</h2>${MEALS.map((nm,m)=>hbar(MI[m]+' '+nm,mavg[m],fmt(mavg[m]),mavg[m]/mmax*100,'var(--accent)')).join('')}</section>
     <section class="card"><h2 class="sec">🏆 המאכלים הנפוצים</h2>${top.map(([k,q])=>{const[c,i]=k.split(':'),nm=D[c][i][0];return `<div class="e"><span class="ico" style="border-color:${CAT[c].v}">${ic(c,nm)}</span><div class="t">${esc(nm)}</div><span class="q">${fmt(q)} מנות</span></div>`}).join('')}</section>`}
   $meals.innerHTML=`<div class="sh"><button class="ib" style="width:auto;padding:0 14px;font-size:15px" data-a="back">→ חזרה</button><h1>📊 סטטיסטיקה</h1></div>
@@ -350,7 +350,7 @@ function payloadFor(full){
 function reportHtml(n){
   const days=reportData(n),g=goalSum(),lg=days.filter(x=>x.t>0),cs=Object.keys(CAT),avg=lg.length?lg.reduce((a,x)=>a+x.t,0)/lg.length:0;
   const items=L=>MEALS.map((nm,m)=>L[m]&&L[m].length?'<li><b>'+esc(nm)+':</b> '+L[m].map(e=>{const it=D[e.c]&&D[e.c][e.i];return it?esc(it[0])+' ('+esc(scale(it[1],e.q))+')':''}).filter(Boolean).join(', ')+'</li>':'').join('');
-  const blocks=days.map(x=>'<section><h3>'+esc(fd(x.d,{weekday:'long',day:'numeric',month:'numeric'}))+'</h3>'+(x.t?'<p class="t'+(x.t>g?' o':'')+'">סה״כ '+fmt(x.t)+' מתוך '+fmt(g)+' · '+cs.map(c=>CAT[c].l+' '+fmt(x.c[c])+'/'+fmt(goals[c])).join(' · ')+'</p><ul>'+items(x.L)+'</ul>':'<p class="n">לא תועד</p>')+'</section>').join('');
+  const blocks=days.map(x=>'<section><h3>'+esc(fd(x.d,{weekday:'long',day:'numeric',month:'numeric'}))+'</h3>'+(x.t?'<p class="t'+(g>0&&x.t>g?' o':'')+'">סה״כ '+fmt(x.t)+(g>0?' מתוך '+fmt(g):'')+' · '+cs.map(c=>CAT[c].l+' '+fmt(x.c[c])+'/'+fmt(goals[c])).join(' · ')+'</p><ul>'+items(x.L)+'</ul>':'<p class="n">לא תועד</p>')+'</section>').join('');
   const css='body{font-family:Arial,sans-serif;max-width:720px;margin:0 auto;padding:16px;color:#1f2430;background:#fff;line-height:1.5}h1{font-size:22px;margin:0 0 4px}.m{color:#555;margin:2px 0}section{border:1px solid #ddd;border-radius:10px;padding:8px 14px;margin:10px 0}h3{margin:4px 0;font-size:16px}.t{font-weight:700;margin:4px 0}.o{color:#c0392b}.n{color:#888}ul{margin:4px 0;padding-inline-start:20px}@media print{section{break-inside:avoid}}';
   return '<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>דוח מעקב מנות</title><style>'+css+'</style></head><body><h1>דוח מעקב מנות'+(uname?' - '+esc(uname):'')+'</h1><p class="m">תקופה: '+esc(rangeLbl(days))+'</p><p class="m">יעד יומי: '+cs.map(c=>CAT[c].l+' '+fmt(goals[c])).join(' · ')+' (סה״כ '+fmt(g)+')</p><p class="m">ממוצע ליום: <b>'+fmt(avg)+'</b> · ימים שתועדו: '+lg.length+' מתוך '+n+'</p>'+blocks+'<scr'+'ipt type="application/json" id="dietdata">'+JSON.stringify(payloadFor(false)).replace(/</g,'\\u003c')+'</scr'+'ipt></body></html>'}
 let tt;function toast(m){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';document.body.appendChild(t)}t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>{t.style.display='none'},3500)}
