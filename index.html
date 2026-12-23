@@ -147,6 +147,13 @@ select,option{direction:rtl;text-align:right;text-align-last:right}
 .feat b{font-size:16px}.feat .d{color:var(--muted);font-size:14px}
 .feat a{color:var(--accent);text-decoration:none;font-size:14px;display:inline-block}
 .end{border:2px solid var(--accent);color:var(--accent);border-radius:14px;padding:12px;text-align:center;font-weight:700;margin:10px 0}
+
+.add .pick{height:44px;min-height:44px}
+.add .step{width:76px;height:44px}
+.add .step button{width:24px;height:42px;font-size:20px}
+.add .step b{font-size:14px}
+.add .go{width:42px;height:44px}
+.add .yd{flex:none;width:56px;height:44px;padding:2px;font-size:11.5px;line-height:1.15;white-space:normal;border:1px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer;color:var(--text)}
 #pwa{display:none;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:25;max-width:520px;margin:0 auto;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
 #pwa b{display:block;font-size:16px;margin-bottom:2px}
 #pwa p{margin:2px 0 10px;color:var(--muted);font-size:14px}
@@ -214,16 +221,16 @@ function render(){
       <div class="tabs full">${Object.keys(CAT).map(c=>`<button class="tab${c===d.c?' on':''}" data-a="dcat" data-m="${m}" data-c="${c}">${CAT[c].e} ${CAT[c].l}</button>`).join('')}</div>
       <button class="pick" data-a="pick" data-m="${m}">${d.i===null?'<span class="pc"><span class="pn">🍴 בחירת מאכל</span></span>':`<span class="pc"><span class="pn">${ic(d.c,D[d.c][d.i][0])} ${esc(D[d.c][d.i][0])}</span><small>${esc(scale(D[d.c][d.i][1],d.q))}</small></span>`}<span>▾</span></button>
       <div class="step"><button data-a="qm" data-m="${m}" aria-label="פחות">−</button><b>${fmt(d.q)}</b><button data-a="qp" data-m="${m}" aria-label="יותר">+</button></div>
-      <button class="go" data-a="add" data-m="${m}" aria-label="הוספה">➕</button>
+      <button class="go" data-a="add" data-m="${m}" aria-label="הוספה">➕</button><button class="yd" data-a="yday" data-m="${m}">🔁 כמו אתמול</button>
     </div></div></section>`}).join('');
 }
 const $appbar=document.getElementById('appbar'),$tools=document.getElementById('tools'),$top=document.getElementById('top'),$meals=document.getElementById('meals');
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,m=b.dataset.m;
   if(a==='prev')shift(-1);else if(a==='next')shift(1);
-  else if(a==='set'){view='set';q='';renderSet();scrollTo(0,0)}else if(a==='info'){view='info';renderInfo();scrollTo(0,0)}else if(a==='stats'){view='stats';renderStats();scrollTo(0,0)}else if(a==='range'){srange=+b.dataset.n;renderStats()}else if(a==='back'){view='main';render();scrollTo(0,0)}else if(a==='tab'){tab=b.dataset.c;renderSet()}else if(a==='xr'){xr=+b.dataset.n;(view==='stats'?renderStats:renderSet)()}else if(a==='xmail')xMail();else if(a==='xtext')xTextMail();else if(a==='xcopy')xCopy();else if(a==='xrep')xFile('rep');else if(a==='xbak')xFile('bak');else if(a==='ximp')document.getElementById('imp').click();else if(a==='tog'){openM[m]=!openM[m];render()}else if(a==='dcat'){draft[m].c=b.dataset.c;draft[m].i=null;render()}else if(a==='qm'){draft[m].q=Math.max(0.5,draft[m].q-0.5);render()}else if(a==='qp'){draft[m].q=Math.min(10,draft[m].q+0.5);render()}else if(a==='pick')openSheet(m);else if(a==='close')closeSheet();else if(a==='sall'){sheetAll=!sheetAll;sheetList()}else if(a==='sel'){draft[sheetM].i=+b.dataset.i;closeSheet();render()}else if(a==='today'){day=iso(new Date());load();render()}
+  else if(a==='set'){view='set';q='';renderSet();scrollTo(0,0)}else if(a==='info'){view='info';renderInfo();scrollTo(0,0)}else if(a==='stats'){view='stats';renderStats();scrollTo(0,0)}else if(a==='range'){srange=+b.dataset.n;renderStats()}else if(a==='back'){view='main';render();scrollTo(0,0)}else if(a==='tab'){tab=b.dataset.c;renderSet()}else if(a==='xr'){xr=+b.dataset.n;(view==='stats'?renderStats:renderSet)()}else if(a==='xmail')xMail();else if(a==='xtext')xTextMail();else if(a==='xcopy')xCopy();else if(a==='xrep')xFile('rep');else if(a==='xbak')xFile('bak');else if(a==='ximp')document.getElementById('imp').click();else if(a==='yday')yesterday(m);else if(a==='tog'){openM[m]=!openM[m];render()}else if(a==='dcat'){draft[m].c=b.dataset.c;draft[m].i=null;render()}else if(a==='qm'){draft[m].q=Math.max(0.5,draft[m].q-0.5);render()}else if(a==='qp'){draft[m].q=Math.min(10,draft[m].q+0.5);render()}else if(a==='pick')openSheet(m);else if(a==='close')closeSheet();else if(a==='sall'){sheetAll=!sheetAll;sheetList()}else if(a==='sel'){draft[sheetM].i=+b.dataset.i;closeSheet();render()}else if(a==='today'){day=iso(new Date());load();render()}
   else if(a==='reset'){if(Object.keys(log).length&&!b.dataset.sure){b.dataset.sure=1;b.textContent='לחיצה נוספת לאישור';return}log={};save();render()}
-  else if(a==='add'){const d=draft[m];if(d.i===null){openSheet(m);return}const L2=(log[m]=log[m]||[]),ex=L2.find(x=>x.c===d.c&&x.i===d.i);if(ex)ex.q+=d.q;else L2.push({c:d.c,i:d.i,q:d.q});d.i=null;save();render()}
+  else if(a==='add'){const d=draft[m];if(d.i===null){openSheet(m);return}const L2=(log[m]=log[m]||[]),ex=L2.find(x=>x.c===d.c&&x.i===d.i);if(ex)ex.q+=d.q;else L2.push({c:d.c,i:d.i,q:d.q});d.i=null;d.q=1;save();render()}
   else if(a==='del'){log[m].splice(+b.dataset.n,1);save();render()}
 });
 document.addEventListener('change',e=>{
@@ -373,6 +380,15 @@ document.getElementById('imp').addEventListener('change',e=>{
   const r=new FileReader();
   r.onload=()=>{try{const t=String(r.result),m=t.match(/id="dietdata">([\s\S]*?)<\/script>/),n=applyImport(JSON.parse(m?m[1]:t));toast('יובאו '+n+' ימים');render()}catch(err){toast('הקובץ לא תקין')}};
   r.readAsText(f)});
+function yesterday(m){
+  const d=new Date(day+'T12:00:00');d.setDate(d.getDate()-1);
+  let P={};try{P=cleanLog(JSON.parse(ls('diet:'+iso(d))||'{}'))}catch(e){}
+  const src=P[m]||[];
+  if(!src.length){toast('אין מאכלים בארוחה הזו ביום הקודם');return}
+  const L=(log[m]=log[m]||[]);let n=0,sk=0;
+  src.forEach(e=>{if(L.some(x=>x.c===e.c&&x.i===e.i))sk++;else{L.push({c:e.c,i:e.i,q:e.q});n++}});
+  if(!n){toast('כל המאכלים מהיום הקודם כבר נמצאים בארוחה');return}
+  openM[m]=true;save();render();toast('הועתקו '+n+' מאכלים מהיום הקודם'+(sk?' ('+sk+' כבר היו בארוחה)':''))}
 function renderInfo(){
   $top.style.display='none';$tools.style.display='none';$appbar.style.display='none';
   const feats=[['🎯','יעד יומי אישי','הדיאטנ/ית מגדירים לך את כמות המנות המומלצת ליום.'],['🍽️','בחירה פשוטה','בוחרים מרכיבים מתוך רשימה מסודרת לפי קטגוריות.'],['⏱️','בקרה מהירה','רואים מיד כמה מנות אכלת וכמה נותרו לך להיום.']];
