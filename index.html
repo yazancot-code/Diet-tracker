@@ -154,6 +154,22 @@ select,option{direction:rtl;text-align:right;text-align-last:right}
 .add .step b{font-size:14px}
 .add .go{width:42px;height:44px}
 .add .yd{flex:none;width:56px;height:44px;padding:2px;font-size:11.5px;line-height:1.15;white-space:normal;border:1px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer;color:var(--text)}
+
+.tools:empty{display:none}
+.dt{display:flex;align-items:center;gap:8px;min-width:0}
+.nav b{font-size:16px;white-space:nowrap}
+.tdy{height:32px;padding:0 12px;border:1px solid var(--line);border-radius:16px;background:var(--bg);cursor:pointer;font-size:13px;color:var(--text);flex:none}
+.tdy:disabled{opacity:.4;cursor:default}
+
+:root{--glow:rgba(47,125,91,.45)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--glow:rgba(76,195,138,.5)}}
+:root[data-theme="dark"]{--glow:rgba(76,195,138,.5)}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 transparent;border-color:var(--line)}50%{box-shadow:0 0 0 4px var(--glow);border-color:var(--accent)}}
+.pulse{animation:pulse 1.8s ease-in-out infinite}
+.add .go.pulse{border-color:var(--accent)}
+@keyframes pulsego{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 0 5px var(--glow)}}
+.add .go.pulse{animation:pulsego 1.8s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.pulse,.add .go.pulse{animation:none}.pick.pulse,.step.pulse{border-color:var(--accent)}}
 #pwa{display:none;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:25;max-width:520px;margin:0 auto;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
 #pwa b{display:block;font-size:16px;margin-bottom:2px}
 #pwa p{margin:2px 0 10px;color:var(--muted);font-size:14px}
@@ -207,21 +223,21 @@ function render(){
   const s=sums(),tot=s.carb+s.protein+s.fat,goal=goalSum(),rem=goal-tot,over=rem<0;
   const dl=new Date(day+'T12:00:00').toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long'});
   $top.className=over?'over':'';
-  $top.innerHTML=`<div class="nav"><button class="ib" data-a="prev" aria-label="יום קודם">→</button><b>📆 ${dl}</b><button class="ib" data-a="next" aria-label="יום הבא">←</button></div>
+  $top.innerHTML=`<div class="nav"><button class="ib" data-a="prev" aria-label="יום קודם">→</button><div class="dt"><b>📆 ${dl}</b><button class="tdy" data-a="today"${day===iso(new Date())?' disabled':''}>היום</button></div><button class="ib" data-a="next" aria-label="יום הבא">←</button></div>
   <div class="big"><span class="n">${fmt(tot)}</span><span class="of">🎯 מתוך ${fmt(goal)} נקודות</span><span class="st">${over?'⚠️ חרגת ב־'+fmt(-rem)+' מנות':'✅ נותרו '+fmt(rem)+' מנות'}</span></div>
   <div class="bar"><i style="width:${Math.min(100,tot/goal*100)}%"></i></div>
   <div class="chips">${Object.keys(CAT).map(c=>`<div class="chip${s[c]>goals[c]?' ov':''}" style="border-color:${CAT[c].v}"><span>${CAT[c].e} ${CAT[c].l}</span><b>${fmt(s[c])}/${fmt(goals[c])}</b></div>`).join('')}</div>
   `;
-  $tools.innerHTML=`<div class="goal"><button data-a="today">📅 היום</button><button data-a="reset">🔄 איפוס היום</button></div>`;
+  $tools.innerHTML='';
   $meals.innerHTML=MEALS.map((name,m)=>{
     const L=log[m]||[],d=draft[m]=draft[m]||{c:'carb',i:null,q:1},sub=L.reduce((a,e)=>a+e.q,0),op=!!openM[m];if(d.i!==null&&!D[d.c][d.i])d.i=null;
     return `<section class="meal"><button class="mh" data-a="tog" data-m="${m}" aria-expanded="${op}"><h2>${MI[m]} ${name}</h2><span class="ms">${L.length?fmt(sub)+' מנות':'עדיין לא נבחר כלום'}</span><span class="chev">${op?'▴':'▾'}</span></button>${!op&&L.length?`<div class="sum">${L.map(e=>esc(D[e.c][e.i][0])).join(' · ')}</div>`:''}<div class="mb"${op?'':' hidden'}>
     ${L.length?L.map((e,n)=>{const it=D[e.c][e.i];return `<div class="e"><span class="ico" style="border-color:${CAT[e.c].v}">${ic(e.c,it[0])}</span><div class="t">${esc(it[0])}<small>${esc(scale(it[1],e.q))}</small></div><span class="q">× ${fmt(e.q)}</span><button class="x" data-a="del" data-m="${m}" data-n="${n}" aria-label="מחיקה">🗑️</button></div>`}).join(''):'<div class="empty">🍴 עדיין לא נוסף כלום</div>'}
     <div class="add">
       <div class="tabs full">${Object.keys(CAT).map(c=>`<button class="tab${c===d.c?' on':''}" data-a="dcat" data-m="${m}" data-c="${c}">${CAT[c].e} ${CAT[c].l}</button>`).join('')}</div>
-      <button class="pick" data-a="pick" data-m="${m}">${d.i===null?'<span class="pc"><span class="pn">🍴 בחירת מאכל</span></span>':`<span class="pc"><span class="pn">${ic(d.c,D[d.c][d.i][0])} ${esc(D[d.c][d.i][0])}</span><small>${esc(scale(D[d.c][d.i][1],d.q))}</small></span>`}<span>▾</span></button>
-      <div class="step"><button data-a="qm" data-m="${m}" aria-label="פחות">−</button><b>${fmt(d.q)}</b><button data-a="qp" data-m="${m}" aria-label="יותר">+</button></div>
-      <button class="go" data-a="add" data-m="${m}" aria-label="הוספה">➕</button><button class="yd" data-a="yday" data-m="${m}">🔁 כמו אתמול</button>
+      <button class="pick${d.i===null?' pulse':''}" data-a="pick" data-m="${m}">${d.i===null?'<span class="pc"><span class="pn">בחירת</span><span class="pn">מאכל</span></span>':`<span class="pc"><span class="pn">${ic(d.c,D[d.c][d.i][0])} ${esc(D[d.c][d.i][0])}</span><small>${esc(scale(D[d.c][d.i][1],d.q))}</small></span>`}</button>
+      <div class="step${d.i!==null?' pulse':''}"><button data-a="qm" data-m="${m}" aria-label="פחות">−</button><b>${fmt(d.q)}</b><button data-a="qp" data-m="${m}" aria-label="יותר">+</button></div>
+      <button class="go${d.i!==null?' pulse':''}" data-a="add" data-m="${m}" aria-label="הוספה">➕</button><button class="yd" data-a="yday" data-m="${m}">🔁 כמו אתמול</button>
     </div></div></section>`}).join('');
 }
 const $appbar=document.getElementById('appbar'),$tools=document.getElementById('tools'),$top=document.getElementById('top'),$meals=document.getElementById('meals');
