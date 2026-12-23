@@ -104,6 +104,8 @@ select,option{direction:rtl;text-align:right;text-align-last:right}
 .sec{font-size:16px;margin:0 0 8px}
 .grow{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}
 .grow input{width:84px;height:40px;text-align:center;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.grow input.srch{width:100%;text-align:start;padding:0 10px}
+.card>.xb{width:100%;margin-top:8px}
 .grow.tot b{font-size:18px}
 
 .ab{display:flex;gap:8px}
@@ -187,9 +189,11 @@ select,option{direction:rtl;text-align:right;text-align-last:right}
 </head>
 <body>
 <input type="file" id="imp" accept=".json,.html,.htm,application/json,text/html" hidden><div class="wrap"><div id="appbar" class="appbar"></div><header id="top"></header><section id="tools" class="tools"></section><main id="meals"></main></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
 <script>
 // NOTE: D is append-only. Saved days refer to foods by position, so never reorder or delete entries; only add new ones at the end.
-const D={"carb": [["לחם אחיד או רגיל או מלא (מכל סוג)", "1 פרוסה"], ["לחם קל (מכל סוג)", "2 פרוסות"], ["חלה", "1 פרוסה"], ["לחמנייה רגילה או מלאה", "1/2 יחידה"], ["לחמנייה קלה", "1 יחידה"], ["פיתה רגילה", "1/3"], ["פיתה קלה/ ביס", "1 יחידה"], ["מצה רגילה", "1 יחידה"], ["מצה קלה", "1/2 יחידה"], ["טורטייה גדולה (70 גרם)", "חצי יחידה"], ["טורטייה קטנה (40 גרם)", "יחידה אחת"], ["דפי אורז (קוטר 22 ס\"מ)", "4 יחידות"], ["גרגרי תירס", "1/2 כוס"], ["קלח תירס מבושל", "1/2 יחידה"], ["גרנולה", "3 כפות = 30 גרם"], ["דגני בוקר לא ממותקים", "3 כפות = 30 גרם"], ["שיבולת שועל", "3 כפות = 30 גרם"], ["פתית / פריכית", "3 יחידות"], ["לחמית", "2 יחידות"], ["אטריות/ פסטה מבושל", "1/2 כוס"], ["קוסקוס מבושל", "3 כפות"], ["קמח (מכל סוג)/ קורנפלור", "2 כפות"], ["אורז מלא/ אורז מיקס מבושל", "3 כפות"], ["כוסמת מבושלת", "3 כפות"], ["בורגול מלא מבושל", "3 כפות"], ["קינואה מבושלת", "3 כפות"], ["קטניות מבושלות (אפונה, שעועית לבנה, גרגרי חומוס, פול, עדשים)/ חמין", "3 כפות"], ["קמח חומוס/ קמח סויה מופחת שומן", "2 כפות"], ["פופקורן מוכן ביתי", "2 כוסות"], ["תפוח אדמה", "1 בינוני"], ["בטטה", "1/2 יחידה"], ["פירות לחים/ יבשים", "2 בינוניים"], ["סלט פירות /פירות חתוכים/ כוס מיץ (טבעי/ תעשייתי)", "1 כוס"], ["פיצה", "1/2 משולש"], ["שקדי מרק", "2 כפות"], ["אפונה ירוקה", "1 כוס"], ["שבבי סויה", "3 כפות"], ["ממרח שוקולד/ ממרח חרובים ממותק", "1 כף"], ["אבקת שוקו", "2 כפות שטוחות"], ["שוקולד", "3 קוביות"], ["חטיף שוקולד מיני", "1 יחידה"], ["חטיף אנרגיה כ99 קלוריות", "1 יחידה"], ["גלידה פרווה/ סורבה", "2 כדורים"], ["גלידה חלבית/ גלידת שמנת", "1 כדור"], ["עוגה", "1 פרוסה דקה"], ["קטשופ רגיל", "5 כפות"]], "protein": [["ביצה", "1 יחידה"], ["חלב", "1 כוס"], ["משקה סויה (רצוי במתיקות מופחתת/ לייט)", "1 כוס"], ["יוגורט טבעי", "1 גביע"], ["גבינות עד 5%", "2 כפות"], ["גבינה משולשת", "2 משולשים"], ["גבינה צהובה 5-9% שומן", "2 פרוסות"], ["גבינה צהובה עתירת שומן", "1 פרוסה"], ["גבינה קשה עד 5%", "60 גרם"], ["אשל / לבן", "3/4 גביע"], ["גבינת חמד לייט", "50 גרם"], ["סרדינים/ טונה במים (אם בשמן- יש לסחוט היטב)", "חצי פחית"], ["נקניק סלמי", "3 פרוסות"], ["נקניקייה בקר/ עוף", "1 יחידה"], ["קבנוס", "חצי יחידה"], ["המבורגר/ איברים פנימיים", "50 גרם"], ["קבב", "1 יחידה"], ["דגים", "גודל כף יד"], ["חזה עוף", "גודל כף יד"], ["שווארמה", "גודל כף יד"], ["בקר רזה (סינטה/פילה / שייטל/ שריר הזרוע וכו')", "60 גרם"], ["שוקיים", "1 יחידה"], ["ירך (משולש)", "חצי יחידה"], ["קציצות הודו/ עוף/ בקר רזה", "3 יחידות"], ["פסטרמה דלת שומן", "4 פרוסות"], ["חמאת בוטנים טבעית/ ממרח שקדייה", "2 כפיות"], ["פלאפל", "2 כדורים"], ["בשר/ בורגר מן הצומח עד 5%", "יחידה"], ["טחון מן הצומח טבעול", "70 גרם"], ["סייטן", "100 גרם"], ["סויה מבושלת", "3/4 כוס"], ["טופו רך עד 3%", "100 גרם"], ["טופו קשה", "50 גרם"], ["אדממה (ללא התרמילים)", "1 כוס"], ["שניצל מן הצומח רגיל", "1/2 יחידה"], ["שניצל מן הצומח מסדרת 99 קל'", "1 יחידה"]], "fat": [["טחינה גולמית מלאה", "1 כף"], ["טחינה מוכנה", "2 כפות"], ["כל סוגי השמן: זית/ קנולה/ פשתן/ שומשום/ אבוקדו/ קוקוס", "1 כף"], ["שקדים/ אגוזי לוז/ אגוזי מקדמיה", "12 יחידות"], ["אגוזי מלך/ פקאן", "6 חצאים"], ["אגוזי ברזיל", "4 יחידות"], ["אגוזי קשיו", "7 יחידות"], ["פיסטוק קלוף", "20 יחידות"], ["צנוברים", "2 כפות"], ["בוטנים", "8 יחידות"], ["קבוקים", "15 יחידות"], ["גרעיני דלעת/ גרעיני חמניה/ גרעינים שחורים", "4 כפות"], ["זרעי צ'יה/ גרעיני פשתן טחונים", "2 כפות"], ["שקדייה (ממרח שקדים)", "1 כף"], ["גבינה צהובה טבעונית מן הצומח (שייזן)", "2 פרוסות"], ["אבוקדו בינוני", "חצי יחידה"], ["זיתים", "10 יחידות"], ["חלב קוקוס", "רבע כוס"], ["חמאה/ מרגרינה", "2 כפיות"], ["מרגרינה קלה", "2 כפות"], ["שמנת חמוצה", "3 כפות"], ["שמנת מתוקה", "2 כפות"], ["מיונז", "2 כפיות"], ["מיונז לייט/ מיוקל", "4 כפיות"], ["רוטב לסלט", "1 כף"], ["ממרח חומוס/ כל סלט מוכן אחר", "1 כף"], ["בקר שמן", "50 גרם"], ["ממרח עגבניות מיובשות", "1 כפית"], ["ממרח פסטו", "1 כפית"], ["ג'חנון", "1/2 קטן"], ["ממרח שוקולד", "2 כפיות"], ["חלבה", "1 כף"]]};
+let D={carb:[],protein:[],fat:[]},foodIds={carb:[],protein:[],fat:[]},foodById=new Map(),catalogReady=false;
 const KET=`<svg class="oil" viewBox="0 0 24 24" width="1.1em" height="1.1em" aria-hidden="true"><path d="M11.2 1.2h1.6l.5 2.2h-2.6z" fill="#ececec" stroke="#b5b5b5" stroke-width=".6"/><rect x="9.4" y="3.3" width="5.2" height="2.6" rx=".8" fill="#fff" stroke="#c4c4c4" stroke-width=".7"/><path d="M9.6 5.9h4.8c1.6 1.2 3 2.6 3 5.2v8.6a2.3 2.3 0 0 1-2.3 2.3H8.9a2.3 2.3 0 0 1-2.3-2.3v-8.6c0-2.6 1.4-4 3-5.2z" fill="#d62828" stroke="#9d1111" stroke-width="1"/><rect x="8.4" y="12.2" width="7.2" height="5.4" rx="1" fill="#fff3d6"/><circle cx="12" cy="15.2" r="1.6" fill="#d62828"/><path d="M11.1 13.7l.9.6.9-.6" stroke="#2e7d32" stroke-width=".7" fill="none" stroke-linecap="round"/><path d="M9 9.4c.2-.9.8-1.6 1.6-2" stroke="#fff" stroke-width=".9" stroke-linecap="round" fill="none" opacity=".7"/></svg>`;
 const EGG=`<svg class="oil" viewBox="0 0 24 24" width="1.1em" height="1.1em" aria-hidden="true"><path d="M12.2 3c2.7-.3 4.3 1.2 5.7 2.3 1.8 1.4 3.8 2.3 3.5 5.1-.3 2.7-1.9 3.5-2.5 5.4-.7 2.4-2.1 5.2-5.2 5.4-2.6.2-3.7-1.6-5.7-2.7-2.4-1.3-4.9-2-5.1-5.2-.2-3.2 2.3-4.3 3.5-6.3C8.2 4.9 9.3 3.3 12.2 3z" fill="#fff" stroke="#c9c9c9" stroke-width="1"/><circle cx="12" cy="11.8" r="4" fill="#ffb300" stroke="#d98e00" stroke-width=".8"/><circle cx="10.7" cy="10.5" r="1.1" fill="#ffd966"/></svg>`;
 const OIL=`<svg class="oil" viewBox="0 0 24 24" width="1.1em" height="1.1em" aria-hidden="true"><rect x="9.8" y="1.3" width="4.4" height="3.2" rx="1" fill="#7a5c2e"/><path d="M10.6 4.5h2.8v3.1c0 1.3 3.6 2.4 3.6 5.4v7.2a2.3 2.3 0 0 1-2.3 2.3H9.3A2.3 2.3 0 0 1 7 20.2V13c0-3 3.6-4.1 3.6-5.4z" fill="#f4b400" stroke="#b07d00" stroke-width="1"/><rect x="8.6" y="13.2" width="6.8" height="5.2" rx="1" fill="#fff4cc"/><path d="M12 14.2c-.9 1.1-1.3 1.7-1.3 2.2a1.3 1.3 0 0 0 2.6 0c0-.5-.4-1.1-1.3-2.2z" fill="#e0a000"/><path d="M9.2 9.5c.2-.8.8-1.3 1.4-1.6" stroke="#fff" stroke-width=".9" stroke-linecap="round" fill="none" opacity=".8"/></svg>`;
@@ -205,12 +209,15 @@ const iso=d=>d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate());
 const fmt=n=>String(Math.round(n*10)/10);
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 let day=iso(new Date()),goal=17,log={},draft={};
-const SORT={};for(const c in D)SORT[c]=D[c].map((_,i)=>i).sort((a,b)=>D[c][a][0].localeCompare(D[c][b][0],'he'));
+const SORT={carb:[],protein:[],fat:[]};
 let fav=new Set();try{fav=new Set(JSON.parse(ls('diet:fav')||'[]'))}catch(e){}
-if(ls('diet:mig1')!=='1'){const ki=D.carb.findIndex(x=>x[0]==='קטשופ רגיל');if(ki>=0&&[...fav].some(k=>k.indexOf('carb:')===0)){fav.add('carb:'+ki);ls('diet:fav',JSON.stringify([...fav]))}ls('diet:mig1','1')}
 let showAll=ls('diet:all')==='1',view='main',tab='carb',q='';
 const fk=(c,i)=>c+':'+i;
-function vis(c){const all=SORT[c];if(showAll)return all;const f=all.filter(i=>fav.has(fk(c,i)));return f.length?f:all}
+function vis(c){const all=SORT[c];if(showAll)return all;const f=all.filter(i=>fav.has(fk(c,foodIds[c][i])));return f.length?f:all}
+let foodRows=[],catalogNotice='טוען את רשימת המאכלים…',authSession=null,canManageFoods=false;
+const supabaseClient=window.supabase&&window.SUPABASE_CONFIG&&window.SUPABASE_CONFIG.url&&window.SUPABASE_CONFIG.anonKey
+  ?window.supabase.createClient(window.SUPABASE_CONFIG.url,window.SUPABASE_CONFIG.anonKey)
+  :null;
 let goals={carb:0,protein:0,fat:0};
 try{const g=JSON.parse(ls('diet:goals')||'null');if(g&&g.carb>=0&&g.protein>=0&&g.fat>=0)goals=g}catch(e){}
 const goalSum=()=>goals.carb+goals.protein+goals.fat;
@@ -218,8 +225,60 @@ let uname=ls('diet:name')||'';
 let openM={};
 ls('diet:ver','2');
 let xr=7,dmail=ls('diet:dmail')||'';
-function load(){try{log=JSON.parse(ls('diet:'+day)||'{}')||{}}catch(e){log={}}}
+function load(){
+  let parsed={};try{parsed=JSON.parse(ls('diet:'+day)||'{}')||{}}catch(e){}
+  log=catalogReady?cleanLog(parsed):parsed;
+  if(catalogReady&&JSON.stringify(log)!==JSON.stringify(parsed))ls('diet:'+day,JSON.stringify(log));
+}
 function save(){ls('diet:'+day,JSON.stringify(log))}
+function foodForEntry(e){
+  if(!e||!CAT[e.c])return null;
+  const id=e.id??foodIds[e.c][+e.i];
+  const food=foodById.get(String(id));
+  return food&&food.category===e.c?[food.name,food.portion]:null;
+}
+function migrateFavorites(){
+  if(ls('diet:mig1')!=='1'){
+    const ki=D.carb.findIndex(x=>x[0]==='קטשופ רגיל');
+    if(ki>=0&&[...fav].some(k=>k.indexOf('carb:')===0)){fav.add(fk('carb',ki));ls('diet:fav',JSON.stringify([...fav]))}
+    ls('diet:mig1','1');
+  }
+  if(ls('diet:fav-id-v1')!=='1'){
+    fav=new Set([...fav].map(key=>{
+      const [category,index]=key.split(':');
+      const id=foodIds[category]?.[+index];
+      return id===undefined?null:fk(category,id);
+    }).filter(Boolean));
+    ls('diet:fav',JSON.stringify([...fav]));
+    ls('diet:fav-id-v1','1');
+  }
+}
+function applyFoodCatalog(rows){
+  if(!Array.isArray(rows)||!rows.length)throw new Error('The shared food catalog is empty or invalid.');
+  const grouped={carb:[],protein:[],fat:[]};
+  const nextFoodById=new Map();
+  rows.forEach(row=>{
+    if(!row||!grouped[row.category]||typeof row.name!=='string'||typeof row.portion!=='string'||!Number.isFinite(Number(row.sort_order))||!/^\d+$/.test(String(row.id)))throw new Error('The shared food catalog contains an invalid row.');
+    const food={id:String(row.id),category:row.category,name:row.name,portion:row.portion,sort_order:Number(row.sort_order)};
+    if(nextFoodById.has(food.id))throw new Error('The shared food catalog contains a duplicate ID.');
+    grouped[row.category].push(food);nextFoodById.set(food.id,food);
+  });
+  const nextD={carb:[],protein:[],fat:[]},nextFoodIds={carb:[],protein:[],fat:[]},nextSort={carb:[],protein:[],fat:[]};
+  for(const c of Object.keys(grouped)){
+    grouped[c].sort((a,b)=>a.sort_order-b.sort_order);
+    if(!grouped[c].length)throw new Error('A food category is missing from the shared catalog.');
+    if(new Set(grouped[c].map(row=>row.sort_order)).size!==grouped[c].length)throw new Error('The shared food catalog contains duplicate sort positions.');
+    nextD[c]=grouped[c].map(row=>[row.name,row.portion]);
+    nextFoodIds[c]=grouped[c].map(row=>row.id);
+    nextSort[c]=nextD[c].map((_,i)=>i).sort((a,b)=>nextD[c][a][0].localeCompare(nextD[c][b][0],'he'));
+  }
+  D=nextD;foodIds=nextFoodIds;
+  Object.assign(SORT,nextSort);
+  foodById=nextFoodById;
+  foodRows=rows.slice().sort((a,b)=>Number(a.sort_order)-Number(b.sort_order));
+  catalogReady=true;
+  migrateFavorites();
+}
 function shift(n){const d=new Date(day+'T12:00:00');d.setDate(d.getDate()+n);day=iso(d);load();render()}
 function sums(){const s={carb:0,protein:0,fat:0};for(const m in log)for(const e of log[m])s[e.c]+=e.q;return s}
 function render(){
@@ -236,10 +295,11 @@ function render(){
   <div class="chips">${Object.keys(CAT).map(c=>`<div class="chip${goals[c]>0&&s[c]>goals[c]?' ov':''}" style="border-color:${CAT[c].v}"><span>${CAT[c].e} ${CAT[c].l}</span><b>${fmt(s[c])}${goals[c]>0?'/'+fmt(goals[c]):''}</b></div>`).join('')}</div>
   `;
   $tools.innerHTML='';
-  $meals.innerHTML=MEALS.map((name,m)=>{
+  if(!D.carb.length||!D.protein.length||!D.fat.length){$meals.innerHTML=`<section class="card" role="status">${esc(catalogNotice||'לא ניתן לטעון את רשימת המאכלים.')}</section>`;return}
+  $meals.innerHTML=(catalogNotice?`<section class="card" role="status">${esc(catalogNotice)}</section>`:'')+MEALS.map((name,m)=>{
     const L=log[m]||[],d=draft[m]=draft[m]||{c:'carb',i:null,q:1},sub=L.reduce((a,e)=>a+e.q,0),op=!!openM[m];if(d.i!==null&&!D[d.c][d.i])d.i=null;
-    return `<section class="meal"><button class="mh" data-a="tog" data-m="${m}" aria-expanded="${op}"><h2>${MI[m]} ${name}</h2><span class="ms">${L.length?fmt(sub)+' מנות':'עדיין לא נבחר כלום'}</span><span class="chev">${op?'▴':'▾'}</span></button>${!op&&L.length?`<div class="sum">${L.map(e=>esc(D[e.c][e.i][0])).join(' · ')}</div>`:''}<div class="mb"${op?'':' hidden'}>
-    ${L.length?L.map((e,n)=>{const it=D[e.c][e.i];return `<div class="e"><span class="ico" style="border-color:${CAT[e.c].v}">${ic(e.c,it[0])}</span><div class="t">${esc(it[0])}<small>${esc(scale(it[1],e.q))}</small></div><span class="q">× ${fmt(e.q)}</span><button class="x" data-a="del" data-m="${m}" data-n="${n}" aria-label="מחיקה">🗑️</button></div>`}).join(''):'<div class="empty">🍴 עדיין לא נוסף כלום</div>'}
+    return `<section class="meal"><button class="mh" data-a="tog" data-m="${m}" aria-expanded="${op}"><h2>${MI[m]} ${name}</h2><span class="ms">${L.length?fmt(sub)+' מנות':'עדיין לא נבחר כלום'}</span><span class="chev">${op?'▴':'▾'}</span></button>${!op&&L.length?`<div class="sum">${L.map(e=>foodForEntry(e)).filter(Boolean).map(it=>esc(it[0])).join(' · ')}</div>`:''}<div class="mb"${op?'':' hidden'}>
+    ${L.length?L.map((e,n)=>{const it=foodForEntry(e);if(!it)return '';return `<div class="e"><span class="ico" style="border-color:${CAT[e.c].v}">${ic(e.c,it[0])}</span><div class="t">${esc(it[0])}<small>${esc(scale(it[1],e.q))}</small></div><span class="q">× ${fmt(e.q)}</span><button class="x" data-a="del" data-m="${m}" data-n="${n}" aria-label="מחיקה">🗑️</button></div>`}).join(''):'<div class="empty">🍴 עדיין לא נוסף כלום</div>'}
     <div class="add">
       <div class="tabs full">${Object.keys(CAT).map(c=>`<button class="tab ctab${c===d.c?' on':''}" style="--cc:${CAT[c].v};--cr:var(--${c}-rgb)" data-a="dcat" data-m="${m}" data-c="${c}">${CAT[c].e} ${CAT[c].l}</button>`).join('')}</div>
       <button class="pick${d.i===null?' pulse':''}" data-a="pick" data-m="${m}">${d.i===null?'<span class="pc"><span class="pn">בחירת</span><span class="pn">מאכל</span></span>':`<span class="pc"><span class="pn">${ic(d.c,D[d.c][d.i][0])} ${esc(D[d.c][d.i][0])}</span><small>${esc(scale(D[d.c][d.i][1],d.q))}</small></span>`}</button>
@@ -252,13 +312,14 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,m=b.dataset.m;
   if(a==='prev')shift(-1);else if(a==='next')shift(1);
   else if(a==='set'){view='set';q='';renderSet();scrollTo(0,0)}else if(a==='info'){view='info';renderInfo();scrollTo(0,0)}else if(a==='stats'){view='stats';renderStats();scrollTo(0,0)}else if(a==='range'){srange=+b.dataset.n;renderStats()}else if(a==='back'){view='main';render();scrollTo(0,0)}else if(a==='tab'){tab=b.dataset.c;renderSet()}else if(a==='xr'){xr=+b.dataset.n;(view==='stats'?renderStats:renderSet)()}else if(a==='xmail')xMail();else if(a==='xtext')xTextMail();else if(a==='xcopy')xCopy();else if(a==='xrep')xFile('rep');else if(a==='xbak')xFile('bak');else if(a==='ximp')document.getElementById('imp').click();else if(a==='yday')yesterday(m);else if(a==='tog'){openM[m]=!openM[m];render()}else if(a==='dcat'){draft[m].c=b.dataset.c;draft[m].i=null;render()}else if(a==='qm'){draft[m].q=Math.max(0.5,draft[m].q-0.5);render()}else if(a==='qp'){draft[m].q=Math.min(10,draft[m].q+0.5);render()}else if(a==='pick')openSheet(m);else if(a==='close')closeSheet();else if(a==='sall'){sheetAll=!sheetAll;sheetList()}else if(a==='sel'){draft[sheetM].i=+b.dataset.i;closeSheet();render()}else if(a==='today'){day=iso(new Date());load();render()}
+  else if(a==='signin')signInWriter();else if(a==='signout')signOutWriter();else if(a==='addFood')addFood();
   else if(a==='reset'){if(Object.keys(log).length&&!b.dataset.sure){b.dataset.sure=1;b.textContent='לחיצה נוספת לאישור';return}log={};save();render()}
-  else if(a==='add'){const d=draft[m];if(d.i===null){openSheet(m);return}const L2=(log[m]=log[m]||[]),ex=L2.find(x=>x.c===d.c&&x.i===d.i);if(ex)ex.q+=d.q;else L2.push({c:d.c,i:d.i,q:d.q});d.i=null;d.q=1;save();render()}
+  else if(a==='add'){const d=draft[m];if(d.i===null){openSheet(m);return}const id=foodIds[d.c][d.i];if(!id){toast('המאכל לא נמצא בקטלוג');return}const L2=(log[m]=log[m]||[]),ex=L2.find(x=>x.c===d.c&&String(x.id??foodIds[x.c]?.[+x.i])===id);if(ex)ex.q+=d.q;else L2.push({c:d.c,id,q:d.q});d.i=null;d.q=1;save();render()}
   else if(a==='del'){log[m].splice(+b.dataset.n,1);save();render()}
 });
 document.addEventListener('change',e=>{
   const t=e.target,k=t.dataset.k,m=t.dataset.m;if(!k)return;
-  if(k==='fav'){const key=fk(t.dataset.c,+t.dataset.i);t.checked?fav.add(key):fav.delete(key);ls('diet:fav',JSON.stringify([...fav]));updCount();return}
+  if(k==='fav'){const key=fk(t.dataset.c,foodIds[t.dataset.c][+t.dataset.i]);t.checked?fav.add(key):fav.delete(key);ls('diet:fav',JSON.stringify([...fav]));updCount();return}
   if(k==='all'){showAll=t.checked;ls('diet:all',showAll?'1':'0');return}
   if(k==='goal'){const v=parseFloat(t.value);if(v>=0){goals[t.dataset.c]=v;ls('diet:goals',JSON.stringify(goals))}if(view==='set')updTotal();else render()}
   else if(k==='cat'){draft[m].c=t.value;draft[m].i=vis(t.value)[0];render()}
@@ -270,6 +331,7 @@ function renderSet(){
   $meals.innerHTML=`<div class="sh"><button class="ib" style="width:auto;padding:0 14px;font-size:15px" data-a="back">→ חזרה</button><h1>⚙️ הגדרות</h1></div>
   <section class="card"><h2 class="sec">👤 שם</h2><input class="srch" type="text" data-k="name" value="${esc(uname)}" placeholder="השם שלך" autocomplete="off"></section>
   <section class="card"><h2 class="sec">🎯 כמות מנות יומיות</h2>${Object.keys(CAT).map(c=>`<label class="grow"><span>${CAT[c].e} ${CAT[c].l}</span><input type="number" min="0" step="0.5" inputmode="decimal" value="${goals[c]}" data-k="goal" data-c="${c}"></label>`).join('')}<div class="grow tot"><span>סה״כ ליום</span><b id="gtot">${fmt(goalSum())}</b></div></section>
+  ${writerCard()}
   ${exportCard()}${window.pwaCard?pwaCard():''}
   <h2 class="sec" style="margin:18px 0 4px">🍽️ מאכלים שלי</h2>
   <div class="empty">יש לסמן את המאכלים שאוכלים בדרך כלל, ובארוחות תופיע רק הרשימה הקצרה הזו. אם לא סומן כלום בקטגוריה, תופיע הרשימה המלאה.</div>
@@ -281,9 +343,67 @@ function renderSet(){
 }
 function renderList(){
   const t=q.trim();
-  document.getElementById('list').innerHTML=SORT[tab].filter(i=>!t||D[tab][i][0].includes(t)).map(i=>`<label class="fi"><input type="checkbox" data-k="fav" data-c="${tab}" data-i="${i}"${fav.has(fk(tab,i))?' checked':''}><span class="ico" style="border-color:${CAT[tab].v}">${ic(tab,D[tab][i][0])}</span><span>${esc(D[tab][i][0])}<small>${esc(D[tab][i][1])}</small></span></label>`).join('')||'<div class="empty">לא נמצא</div>';
+  document.getElementById('list').innerHTML=SORT[tab].filter(i=>!t||D[tab][i][0].includes(t)).map(i=>`<label class="fi"><input type="checkbox" data-k="fav" data-c="${tab}" data-i="${i}"${fav.has(fk(tab,foodIds[tab][i]))?' checked':''}><span class="ico" style="border-color:${CAT[tab].v}">${ic(tab,D[tab][i][0])}</span><span>${esc(D[tab][i][0])}<small>${esc(D[tab][i][1])}</small></span></label>`).join('')||'<div class="empty">לא נמצא</div>';
 }
-function updCount(){for(const c in CAT){const el=document.getElementById('n-'+c);if(el)el.textContent='('+SORT[c].filter(i=>fav.has(fk(c,i))).length+')'}}
+function updCount(){for(const c in CAT){const el=document.getElementById('n-'+c);if(el)el.textContent='('+SORT[c].filter(i=>fav.has(fk(c,foodIds[c][i]))).length+')'}}
+function writerCard(){
+  if(!supabaseClient)return `<section class="card"><h2 class="sec">🍽️ ניהול מאכלים</h2><p class="empty">חיבור Supabase אינו זמין. יש לבדוק את הגדרות הפרויקט ואת טעינת ספריית Supabase.</p></section>`;
+  if(!authSession)return `<section class="card"><h2 class="sec">🍽️ ניהול מאכלים</h2><p class="empty">התחברות נדרשת למנהלי הקטלוג בלבד.</p><label class="grow"><span>אימייל</span><input id="writer-email" class="srch" type="email" autocomplete="username"></label><label class="grow"><span>סיסמה</span><input id="writer-password" class="srch" type="password" autocomplete="current-password"></label><button class="xb full pri" data-a="signin">התחברות</button></section>`;
+  const identity=esc(authSession.user.email||'');
+  if(!canManageFoods)return `<section class="card"><h2 class="sec">🍽️ ניהול מאכלים</h2><p class="empty">מחובר/ת בתור ${identity}, אך לחשבון זה אין הרשאת הוספה.</p><button class="xb" data-a="signout">התנתקות</button></section>`;
+  return `<section class="card"><h2 class="sec">🍽️ ניהול מאכלים</h2><p class="empty">מחובר/ת בתור ${identity}</p><label class="grow"><span>קטגוריה</span><select id="food-category">${Object.keys(CAT).map(c=>`<option value="${c}">${CAT[c].l}</option>`).join('')}</select></label><label class="grow"><span>שם המאכל</span><input id="food-name" class="srch" type="text" maxlength="120" required></label><label class="grow"><span>מנה</span><input id="food-portion" class="srch" type="text" maxlength="120" required></label><button class="xb full pri" data-a="addFood">הוספת מאכל משותף</button><button class="xb" data-a="signout">התנתקות</button></section>`;
+}
+async function refreshWriterPermission(session){
+  authSession=session;canManageFoods=false;
+  if(session&&supabaseClient){
+    const {data,error}=await supabaseClient.rpc('can_manage_foods');
+    if(error)throw error;
+    canManageFoods=data===true;
+  }
+  if(view==='set')renderSet();
+}
+async function signInWriter(){
+  if(!supabaseClient){toast('חיבור Supabase אינו זמין');return}
+  const email=document.getElementById('writer-email')?.value.trim()||'';
+  const password=document.getElementById('writer-password')?.value||'';
+  if(!email||!password){toast('יש להזין אימייל וסיסמה');return}
+  let result;
+  try{result=await supabaseClient.auth.signInWithPassword({email,password})}
+  catch(err){toast('ההתחברות נכשלה: '+err.message);return}
+  const {data,error}=result;
+  if(error){toast('ההתחברות נכשלה: '+error.message);return}
+  try{await refreshWriterPermission(data.session);toast(canManageFoods?'התחברת בהצלחה':'התחברת, אך אין לחשבון הרשאת ניהול')}
+  catch(err){toast('לא ניתן לבדוק הרשאות: '+err.message)}
+}
+async function signOutWriter(){
+  if(!supabaseClient)return;
+  let result;
+  try{result=await supabaseClient.auth.signOut()}
+  catch(err){toast('ההתנתקות נכשלה: '+err.message);return}
+  const {error}=result;
+  if(error){toast('ההתנתקות נכשלה: '+error.message);return}
+  await refreshWriterPermission(null);
+}
+async function addFood(){
+  if(!supabaseClient||!canManageFoods){toast('אין הרשאה להוסיף מאכלים');return}
+  const category=document.getElementById('food-category').value;
+  const name=document.getElementById('food-name').value.trim();
+  const portion=document.getElementById('food-portion').value.trim();
+  if(!CAT[category]||!name||!portion||name.length>120||portion.length>120){toast('יש למלא קטגוריה, שם מאכל ומנה (עד 120 תווים)');return}
+  let result;
+  try{result=await supabaseClient.from('food_catalog').insert({category,name,portion}).select('id,category,name,portion,sort_order').single()}
+  catch(err){toast('הוספת המאכל נכשלה: '+err.message);return}
+  const {data,error}=result;
+  if(error){toast('הוספת המאכל נכשלה: '+error.message);return}
+  try{
+    const updated=foodRows.concat(data);
+    applyFoodCatalog(updated);
+    ls('diet:foods:v1',JSON.stringify(updated));
+    document.getElementById('food-name').value='';
+    document.getElementById('food-portion').value='';
+    renderSet();toast('המאכל נוסף ויופיע אצל כל המשתמשים לאחר רענון');
+  }catch(err){toast('המאכל נשמר, אך לא ניתן לעדכן את הרשימה המקומית: '+err.message)}
+}
 document.addEventListener('input',e=>{if(e.target.dataset.k==='q'){q=e.target.value;renderList()}});
 const PL=[['פרוסה','פרוסות'],['יחידה','יחידות'],['כף','כפות'],['כפית','כפיות'],['כוס','כוסות'],['גביע','גביעים'],['בינוני','בינוניים'],['כדור','כדורים'],['קובייה','קוביות'],['משולש','משולשים'],['קטן','קטנים'],['פחית','פחיות'],['שטוחה','שטוחות'],['דקה','דקות']];
 const PM={};PL.forEach(([a,b])=>{PM[a]=[a,b];PM[b]=[a,b]});
@@ -324,8 +444,8 @@ function renderStats(){
   let body=`<div class="empty card">📭 עוד אין נתונים בטווח הזה. אחרי שיתווספו מאכלים לארוחות, הסטטיסטיקה תופיע כאן.</div>`;
   if(L){
     const cats=Object.keys(CAT),fm={};
-    lg.forEach(x=>x.items.forEach(e=>{const k=e.c+':'+e.i;fm[k]=(fm[k]||0)+e.q}));
-    const top=Object.entries(fm).filter(([k])=>{const[c,i]=k.split(':');return D[c]&&D[c][i]}).sort((a,b)=>b[1]-a[1]).slice(0,5);
+    lg.forEach(x=>x.items.forEach(e=>{const id=String(e.id??foodIds[e.c]?.[+e.i]);fm[id]=(fm[id]||0)+e.q}));
+    const top=Object.entries(fm).filter(([id])=>foodById.has(id)).sort((a,b)=>b[1]-a[1]).slice(0,5);
     const mavg=MEALS.map((_,m)=>sum(x=>x.m[m]||0)/L),mmax=Math.max(...mavg,0.1);
     body=`<div class="kpis">
       <div class="kpi"><span>🔥 ממוצע ליום</span><b>${fmt(avg)}</b><span>${goal>0?'מתוך '+fmt(goal):'יעד לא הוגדר'}</span></div>
@@ -336,11 +456,11 @@ function renderStats(){
       <div class="lgs">${cats.map(c=>`<span class="lg"><i style="background:var(--${c})"></i>${CAT[c].l}</span>`).join('')}<span class="lg"><i class="dash"></i>יעד</span></div></section>
     <section class="card"><h2 class="sec">🎯 ממוצע לפי קטגוריה מול היעד</h2>${cats.map(c=>{const a=sum(x=>x.c[c])/L,g=goals[c];return hbar(CAT[c].e+' '+CAT[c].l,a,fmt(a)+(g>0?' / '+fmt(g):''),g>0?a/g*100:0,g>0&&a>g?'var(--bad)':CAT[c].v)}).join('')}</section>
     <section class="card"><h2 class="sec">🍽️ ממוצע מנות לפי ארוחה</h2>${MEALS.map((nm,m)=>hbar(MI[m]+' '+nm,mavg[m],fmt(mavg[m]),mavg[m]/mmax*100,'var(--accent)')).join('')}</section>
-    <section class="card"><h2 class="sec">🏆 המאכלים הנפוצים</h2>${top.map(([k,q])=>{const[c,i]=k.split(':'),nm=D[c][i][0];return `<div class="e"><span class="ico" style="border-color:${CAT[c].v}">${ic(c,nm)}</span><div class="t">${esc(nm)}</div><span class="q">${fmt(q)} מנות</span></div>`}).join('')}</section>`}
+    <section class="card"><h2 class="sec">🏆 המאכלים הנפוצים</h2>${top.map(([id,q])=>{const food=foodById.get(id),c=food.category,nm=food.name;return `<div class="e"><span class="ico" style="border-color:${CAT[c].v}">${ic(c,nm)}</span><div class="t">${esc(nm)}</div><span class="q">${fmt(q)} מנות</span></div>`}).join('')}</section>`}
   $meals.innerHTML=`<div class="sh"><button class="ib" style="width:auto;padding:0 14px;font-size:15px" data-a="back">→ חזרה</button><h1>📊 סטטיסטיקה</h1></div>
   <div class="tabs">${[7,14,30].map(r=>`<button class="tab${r===n?' on':''}" data-a="range" data-n="${r}">${r} ימים</button>`).join('')}</div>${body}${exportCard()}`;
 }
-function dayLines(L){return MEALS.map((nm,m)=>L[m]&&L[m].length?nm+': '+L[m].map(e=>{const it=D[e.c]&&D[e.c][e.i];return it?it[0]+' ('+scale(it[1],e.q)+')':''}).filter(Boolean).join(', '):'').filter(Boolean)}
+function dayLines(L){return MEALS.map((nm,m)=>L[m]&&L[m].length?nm+': '+L[m].map(e=>{const it=foodForEntry(e);return it?it[0]+' ('+scale(it[1],e.q)+')':''}).filter(Boolean).join(', '):'').filter(Boolean)}
 function reportData(n){const a=[];for(let k=n-1;k>=0;k--)a.push(dayData(k));return a}
 const fd=(d,o)=>d.toLocaleDateString('he-IL',o);
 function rangeLbl(days){return fd(days[0].d,{day:'numeric',month:'numeric'})+' - '+fd(days[days.length-1].d,{day:'numeric',month:'numeric'})}
@@ -350,13 +470,13 @@ function reportText(n,compact){
   days.forEach(x=>{t+='\n'+fd(x.d,{weekday:'long',day:'numeric',month:'numeric'})+': '+(x.t?'סה״כ '+fmt(x.t)+' | פחמימה '+fmt(x.c.carb)+' | חלבון '+fmt(x.c.protein)+' | שומן '+fmt(x.c.fat):'לא תועד')+'\n';if(!compact)dayLines(x.L).forEach(l=>{t+='   '+l+'\n'})});
   return compact?t+'\n(הפירוט המלא בקובץ הדוח)':t}
 function payloadFor(full){
-  const days={},o={v:1,kind:full?'backup':'report',name:uname,goals,days};
+  const days={},o={v:2,kind:full?'backup':'report',name:uname,goals,days};
   if(full){try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.indexOf('diet:20')===0)days[k.slice(5)]=JSON.parse(localStorage.getItem(k))}}catch(e){}o.fav=[...fav];o.showAll=showAll}
   else reportData(xr).forEach(x=>{if(x.t>0)days[iso(x.d)]=x.L});
   return o}
 function reportHtml(n){
   const days=reportData(n),g=goalSum(),lg=days.filter(x=>x.t>0),cs=Object.keys(CAT),avg=lg.length?lg.reduce((a,x)=>a+x.t,0)/lg.length:0;
-  const items=L=>MEALS.map((nm,m)=>L[m]&&L[m].length?'<li><b>'+esc(nm)+':</b> '+L[m].map(e=>{const it=D[e.c]&&D[e.c][e.i];return it?esc(it[0])+' ('+esc(scale(it[1],e.q))+')':''}).filter(Boolean).join(', ')+'</li>':'').join('');
+  const items=L=>MEALS.map((nm,m)=>L[m]&&L[m].length?'<li><b>'+esc(nm)+':</b> '+L[m].map(e=>{const it=foodForEntry(e);return it?esc(it[0])+' ('+esc(scale(it[1],e.q))+')':''}).filter(Boolean).join(', ')+'</li>':'').join('');
   const blocks=days.map(x=>'<section><h3>'+esc(fd(x.d,{weekday:'long',day:'numeric',month:'numeric'}))+'</h3>'+(x.t?'<p class="t'+(g>0&&x.t>g?' o':'')+'">סה״כ '+fmt(x.t)+(g>0?' מתוך '+fmt(g):'')+' · '+cs.map(c=>CAT[c].l+' '+fmt(x.c[c])+'/'+fmt(goals[c])).join(' · ')+'</p><ul>'+items(x.L)+'</ul>':'<p class="n">לא תועד</p>')+'</section>').join('');
   const css='body{font-family:Arial,sans-serif;max-width:720px;margin:0 auto;padding:16px;color:#1f2430;background:#fff;line-height:1.5}h1{font-size:22px;margin:0 0 4px}.m{color:#555;margin:2px 0}section{border:1px solid #ddd;border-radius:10px;padding:8px 14px;margin:10px 0}h3{margin:4px 0;font-size:16px}.t{font-weight:700;margin:4px 0}.o{color:#c0392b}.n{color:#888}ul{margin:4px 0;padding-inline-start:20px}@media print{section{break-inside:avoid}}';
   return '<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>דוח מעקב מנות</title><style>'+css+'</style></head><body><h1>דוח מעקב מנות'+(uname?' - '+esc(uname):'')+'</h1><p class="m">תקופה: '+esc(rangeLbl(days))+'</p><p class="m">יעד יומי: '+cs.map(c=>CAT[c].l+' '+fmt(goals[c])).join(' · ')+' (סה״כ '+fmt(g)+')</p><p class="m">ממוצע ליום: <b>'+fmt(avg)+'</b> · ימים שתועדו: '+lg.length+' מתוך '+n+'</p>'+blocks+'<scr'+'ipt type="application/json" id="dietdata">'+JSON.stringify(payloadFor(false)).replace(/</g,'\\u003c')+'</scr'+'ipt></body></html>'}
@@ -382,15 +502,41 @@ async function xFile(kind){
   const st=iso(new Date()),rep=kind==='rep';
   const r=await shareFile(rep?'diet-report-'+st+'.html':'diet-backup-'+st+'.json',rep?'text/html':'application/json',rep?reportHtml(xr):JSON.stringify(payloadFor(true)));
   if(r==='downloaded')toast('הקובץ נשמר במכשיר');else if(r==='fail')toast('לא ניתן לשמור קובץ כאן. אפשר להשתמש בשליחה במייל או בהעתקה')}
-function cleanLog(L){const r={};if(!L||typeof L!=='object')return r;for(const m in L){const mi=+m;if(!(mi>=0&&mi<MEALS.length)||!Array.isArray(L[m]))continue;const a=L[m].filter(e=>e&&CAT[e.c]&&D[e.c][e.i]&&e.q>0&&e.q<=100).map(e=>({c:e.c,i:+e.i,q:+e.q}));if(a.length)r[mi]=a}return r}
+function cleanLog(L){
+  const result={};if(!L||typeof L!=='object')return result;
+  for(const m in L){
+    const meal=+m;if(!(meal>=0&&meal<MEALS.length)||!Array.isArray(L[m]))continue;
+    const entries=[];
+    L[m].forEach(e=>{
+      if(!e||!CAT[e.c]||!Number.isFinite(+e.q)||e.q<=0||e.q>100)return;
+      const id=e.id!==undefined?String(e.id):foodIds[e.c][+e.i];
+      const food=foodById.get(String(id));
+      if(food&&food.category===e.c)entries.push({c:e.c,id:food.id,q:+e.q});
+    });
+    if(entries.length)result[meal]=entries;
+  }
+  return result;
+}
 function applyImport(o){
-  if(!o||o.v!==1||!o.days||typeof o.days!=='object')throw new Error('bad');
+  if(!o||![1,2].includes(o.v)||!o.days||typeof o.days!=='object')throw new Error('bad');
   let n=0;
   for(const id in o.days){if(!/^\d{4}-\d{2}-\d{2}$/.test(id))continue;ls('diet:'+id,JSON.stringify(cleanLog(o.days[id])));n++}
   if(o.kind==='backup'){
     const g=o.goals;if(g&&['carb','protein','fat'].every(c=>g[c]>=0&&g[c]<=100)){goals={carb:+g.carb,protein:+g.protein,fat:+g.fat};ls('diet:goals',JSON.stringify(goals))}
     if(typeof o.name==='string'){uname=o.name.slice(0,40);ls('diet:name',uname)}
-    if(Array.isArray(o.fav)){fav=new Set(o.fav.filter(k=>typeof k==='string'&&/^(carb|protein|fat):\d+$/.test(k)));ls('diet:fav',JSON.stringify([...fav]))}
+    if(Array.isArray(o.fav)){
+      fav=new Set(o.fav.filter(k=>{
+        if(typeof k!=='string')return false;
+        const [c,value]=k.split(':');
+        if(!CAT[c]||!(/^\d+$/.test(value||'')))return false;
+        if(o.v===1){const id=foodIds[c][+value];return id!==undefined&&foodById.get(id)?.category===c}
+        return foodById.get(value)?.category===c;
+      }).map(k=>{
+        const [c,value]=k.split(':');
+        return fk(c,o.v===1?foodIds[c][+value]:value);
+      }));
+      ls('diet:fav',JSON.stringify([...fav]));
+    }
     showAll=!!o.showAll;ls('diet:all',showAll?'1':'0')}
   load();return n}
 function exportCard(){return `<section class="card"><h2 class="sec">📤 ייצוא וייבוא</h2>
@@ -409,7 +555,11 @@ function yesterday(m){
   const src=P[m]||[];
   if(!src.length){toast('אין מאכלים בארוחה הזו ביום הקודם');return}
   const L=(log[m]=log[m]||[]);let n=0,sk=0;
-  src.forEach(e=>{if(L.some(x=>x.c===e.c&&x.i===e.i))sk++;else{L.push({c:e.c,i:e.i,q:e.q});n++}});
+  src.forEach(e=>{
+    const id=String(e.id??foodIds[e.c]?.[+e.i]);
+    if(L.some(x=>x.c===e.c&&String(x.id??foodIds[x.c]?.[+x.i])===id))sk++;
+    else{L.push({c:e.c,id,q:e.q});n++}
+  });
   if(!n){toast('כל המאכלים מהיום הקודם כבר נמצאים בארוחה');return}
   openM[m]=true;save();render();toast('הועתקו '+n+' מאכלים מהיום הקודם'+(sk?' ('+sk+' כבר היו בארוחה)':''))}
 function renderInfo(){
@@ -427,13 +577,43 @@ function renderInfo(){
 }
 let sheetM=null,sq='',sheetAll=false;
 function openSheet(m){sheetM=m;sq='';sheetAll=false;let s=document.getElementById('sheet');if(!s){s=document.createElement('div');s.id='sheet';document.body.appendChild(s)}s.innerHTML=`<div class="bd" data-a="close"></div><div class="pn2" dir="rtl"><div class="ph"><b>בחירת מאכל</b><button class="x" data-a="close" aria-label="סגירה">✕</button></div><input class="srch" type="search" placeholder="🔍 חיפוש" data-k="sq"><div id="sa"></div><div id="sl"></div></div>`;s.style.display='block';sheetList()}
-function sheetList(){const d=draft[sheetM],t=sq.trim(),filt=!showAll&&SORT[d.c].some(i=>fav.has(fk(d.c,i)));document.getElementById('sa').innerHTML=filt?'<button class="sall" data-a="sall">'+(sheetAll?'⭐ הצגת המועדפים בלבד':'📋 הצגת כל המאכלים')+'</button>':'';document.getElementById('sl').innerHTML=(sheetAll?SORT[d.c]:vis(d.c)).filter(i=>!t||D[d.c][i][0].includes(t)).map(i=>`<button class="pi${i===d.i?' on':''}" data-a="sel" data-i="${i}"><span class="ico" style="border-color:${CAT[d.c].v}">${ic(d.c,D[d.c][i][0])}</span><span class="pt">${esc(D[d.c][i][0])}<small>${esc(D[d.c][i][1])}</small></span></button>`).join('')||'<div class="empty">לא נמצא</div>'}
+function sheetList(){const d=draft[sheetM],t=sq.trim(),filt=!showAll&&SORT[d.c].some(i=>fav.has(fk(d.c,foodIds[d.c][i])));document.getElementById('sa').innerHTML=filt?'<button class="sall" data-a="sall">'+(sheetAll?'⭐ הצגת המועדפים בלבד':'📋 הצגת כל המאכלים')+'</button>':'';document.getElementById('sl').innerHTML=(sheetAll?SORT[d.c]:vis(d.c)).filter(i=>!t||D[d.c][i][0].includes(t)).map(i=>`<button class="pi${i===d.i?' on':''}" data-a="sel" data-i="${i}"><span class="ico" style="border-color:${CAT[d.c].v}">${ic(d.c,D[d.c][i][0])}</span><span class="pt">${esc(D[d.c][i][0])}<small>${esc(D[d.c][i][1])}</small></span></button>`).join('')||'<div class="empty">לא נמצא</div>'}
 function closeSheet(){const s=document.getElementById('sheet');if(s)s.style.display='none'}
 document.addEventListener('input',e=>{const t=e.target,k=t.dataset.k;
   if(k==='sq'){sq=t.value;sheetList()}
   else if(k==='name'){uname=t.value;ls('diet:name',uname)}else if(k==='dmail'){dmail=t.value;ls('diet:dmail',dmail)}
   else if(k==='goal'){const v=parseFloat(t.value);if(v>=0){goals[t.dataset.c]=v;ls('diet:goals',JSON.stringify(goals));updTotal()}}});
-load();render();
+async function initSupabase(){
+  let cached=false;
+  try{
+    const saved=JSON.parse(ls('diet:foods:v1')||'null');
+    if(saved){applyFoodCatalog(saved);cached=true;catalogNotice='';}
+  }catch(err){catalogNotice='לא ניתן לקרוא את מטמון המאכלים: '+err.message}
+  load();render();
+  if(!supabaseClient){
+    catalogNotice=cached?'לא ניתן לרענן את הקטלוג המשותף כרגע; מוצגת הרשימה השמורה במכשיר.':'Supabase אינו מוגדר או שספריית Supabase לא נטענה.';
+    render();toast(catalogNotice);return;
+  }
+  supabaseClient.auth.onAuthStateChange((_event,session)=>{
+    setTimeout(()=>refreshWriterPermission(session).catch(err=>toast('לא ניתן לבדוק הרשאות: '+err.message)),0);
+  });
+  try{
+    const {data,error}=await supabaseClient.auth.getSession();
+    if(error)throw error;
+    await refreshWriterPermission(data.session);
+  }catch(err){toast('לא ניתן לטעון את מצב ההתחברות: '+err.message)}
+  try{
+    const {data,error}=await supabaseClient.from('food_catalog').select('id,category,name,portion,sort_order').order('sort_order',{ascending:true});
+    if(error)throw error;
+    applyFoodCatalog(data);
+    ls('diet:foods:v1',JSON.stringify(data));
+    catalogNotice='';load();render();
+  }catch(err){
+    catalogNotice=cached?'לא ניתן לרענן את הקטלוג המשותף; מוצגת הרשימה השמורה במכשיר.':'לא ניתן לטעון את הקטלוג. יש להריץ את supabase-setup.sql ולבדוק את חיבור Supabase.';
+    render();toast('טעינת המאכלים נכשלה: '+err.message);
+  }
+}
+initSupabase();
 </script>
 <script>
 (function(){
