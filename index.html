@@ -13,9 +13,9 @@
 <meta name="apple-mobile-web-app-title" content="מנות">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
-:root{--bg:#f6f4ef;--card:#fff;--text:#1f2430;--muted:#6b7280;--line:#e5e1d8;--accent:#2f7d5b;--bad:#c0392b;--carb:#2563EB;--protein:#E11D48;--fat:#F59E0B;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15181d;--card:#1f242c;--text:#eceef2;--muted:#9aa3b2;--line:#2f3641;--accent:#4cc38a;--bad:#ff7b6b;--carb:#60A5FA;--protein:#FB7185;--fat:#FBBF24;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#15181d;--card:#1f242c;--text:#eceef2;--muted:#9aa3b2;--line:#2f3641;--accent:#4cc38a;--bad:#ff7b6b;--carb:#60A5FA;--protein:#FB7185;--fat:#FBBF24;color-scheme:dark}
+:root{--bg:#f6f4ef;--card:#fff;--text:#1f2430;--muted:#6b7280;--line:#e5e1d8;--accent:#2f7d5b;--bad:#c0392b;--carb:#F97316;--protein:#E11D48;--fat:#EAB308;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15181d;--card:#1f242c;--text:#eceef2;--muted:#9aa3b2;--line:#2f3641;--accent:#4cc38a;--bad:#ff7b6b;--carb:#FB923C;--protein:#FB7185;--fat:#FACC15;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15181d;--card:#1f242c;--text:#eceef2;--muted:#9aa3b2;--line:#2f3641;--accent:#4cc38a;--bad:#ff7b6b;--carb:#FB923C;--protein:#FB7185;--fat:#FACC15;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,"Segoe UI",sans-serif;font-size:16px;line-height:1.4}
@@ -170,6 +170,13 @@ select,option{direction:rtl;text-align:right;text-align-last:right}
 @keyframes pulsego{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 0 5px var(--glow)}}
 .add .go.pulse{animation:pulsego 1.8s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.pulse,.add .go.pulse{animation:none}.pick.pulse,.step.pulse{border-color:var(--accent)}}
+
+:root{--carb-rgb:249,115,22;--protein-rgb:225,29,72;--fat-rgb:234,179,8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--carb-rgb:251,146,60;--protein-rgb:251,113,133;--fat-rgb:250,204,21}}
+:root[data-theme="dark"]{--carb-rgb:251,146,60;--protein-rgb:251,113,133;--fat-rgb:250,204,21}
+.chips .chip{border-width:3px;padding:4px 8px}
+.tabs .ctab{border:3px solid var(--cc);background:var(--card);color:var(--text)}
+.tabs .ctab.on{background:rgba(var(--cr),.22);font-weight:700}
 #pwa{display:none;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:25;max-width:520px;margin:0 auto;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
 #pwa b{display:block;font-size:16px;margin-bottom:2px}
 #pwa p{margin:2px 0 10px;color:var(--muted);font-size:14px}
@@ -234,7 +241,7 @@ function render(){
     return `<section class="meal"><button class="mh" data-a="tog" data-m="${m}" aria-expanded="${op}"><h2>${MI[m]} ${name}</h2><span class="ms">${L.length?fmt(sub)+' מנות':'עדיין לא נבחר כלום'}</span><span class="chev">${op?'▴':'▾'}</span></button>${!op&&L.length?`<div class="sum">${L.map(e=>esc(D[e.c][e.i][0])).join(' · ')}</div>`:''}<div class="mb"${op?'':' hidden'}>
     ${L.length?L.map((e,n)=>{const it=D[e.c][e.i];return `<div class="e"><span class="ico" style="border-color:${CAT[e.c].v}">${ic(e.c,it[0])}</span><div class="t">${esc(it[0])}<small>${esc(scale(it[1],e.q))}</small></div><span class="q">× ${fmt(e.q)}</span><button class="x" data-a="del" data-m="${m}" data-n="${n}" aria-label="מחיקה">🗑️</button></div>`}).join(''):'<div class="empty">🍴 עדיין לא נוסף כלום</div>'}
     <div class="add">
-      <div class="tabs full">${Object.keys(CAT).map(c=>`<button class="tab${c===d.c?' on':''}" data-a="dcat" data-m="${m}" data-c="${c}">${CAT[c].e} ${CAT[c].l}</button>`).join('')}</div>
+      <div class="tabs full">${Object.keys(CAT).map(c=>`<button class="tab ctab${c===d.c?' on':''}" style="--cc:${CAT[c].v};--cr:var(--${c}-rgb)" data-a="dcat" data-m="${m}" data-c="${c}">${CAT[c].e} ${CAT[c].l}</button>`).join('')}</div>
       <button class="pick${d.i===null?' pulse':''}" data-a="pick" data-m="${m}">${d.i===null?'<span class="pc"><span class="pn">בחירת</span><span class="pn">מאכל</span></span>':`<span class="pc"><span class="pn">${ic(d.c,D[d.c][d.i][0])} ${esc(D[d.c][d.i][0])}</span><small>${esc(scale(D[d.c][d.i][1],d.q))}</small></span>`}</button>
       <div class="step${d.i!==null?' pulse':''}"><button data-a="qm" data-m="${m}" aria-label="פחות">−</button><b>${fmt(d.q)}</b><button data-a="qp" data-m="${m}" aria-label="יותר">+</button></div>
       <button class="go${d.i!==null?' pulse':''}" data-a="add" data-m="${m}" aria-label="הוספה">➕</button><button class="yd" data-a="yday" data-m="${m}">🔁 כמו אתמול</button>
@@ -267,7 +274,7 @@ function renderSet(){
   <h2 class="sec" style="margin:18px 0 4px">🍽️ מאכלים שלי</h2>
   <div class="empty">יש לסמן את המאכלים שאוכלים בדרך כלל, ובארוחות תופיע רק הרשימה הקצרה הזו. אם לא סומן כלום בקטגוריה, תופיע הרשימה המלאה.</div>
   <label class="opt"><input type="checkbox" data-k="all"${showAll?' checked':''}> 📋 להציג תמיד את כל הרשימה</label>
-  <div class="tabs">${Object.keys(CAT).map(c=>`<button class="tab${c===tab?' on':''}" data-a="tab" data-c="${c}">${CAT[c].e} ${CAT[c].l} <span id="n-${c}"></span></button>`).join('')}</div>
+  <div class="tabs">${Object.keys(CAT).map(c=>`<button class="tab ctab${c===tab?' on':''}" style="--cc:${CAT[c].v};--cr:var(--${c}-rgb)" data-a="tab" data-c="${c}">${CAT[c].e} ${CAT[c].l} <span id="n-${c}"></span></button>`).join('')}</div>
   <input class="srch" type="search" placeholder="🔍 חיפוש" data-k="q" value="${esc(q)}">
   <div id="list"></div>`;
   renderList();updCount();
